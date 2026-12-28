@@ -10,14 +10,17 @@
  },
  {
   "id": "002-boda",
-  "file": "002-boda.json"
+  "file": "002-boda.json",
+  "rev": 2
  },
  {
   "id": "003-skin",
-  "file": "003-skin.json"
+  "file": "003-skin.json",
+  "rev": 2
  },
  {
   "id": "004-lavender",
-  "file": "004-lavender.json"
+  "file": "004-lavender.json",
+  "rev": 2
  }
 ]
