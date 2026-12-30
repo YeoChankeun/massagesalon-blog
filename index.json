@@ -2,37 +2,37 @@
  {
   "id": "000-theking",
   "file": "000-theking.json",
-  "rev": 10,
+  "rev": 11,
   "area": "경남 양산"
  },
  {
   "id": "001-yunji",
   "file": "001-yunji.json",
-  "rev": 17,
+  "rev": 18,
   "area": "경기 성남"
  },
  {
   "id": "002-boda",
   "file": "002-boda.json",
-  "rev": 19,
+  "rev": 20,
   "area": "경기 화성"
  },
  {
   "id": "003-skin",
   "file": "003-skin.json",
-  "rev": 18,
+  "rev": 19,
   "area": "경기 안산"
  },
  {
   "id": "004-lavender",
   "file": "004-lavender.json",
-  "rev": 19,
+  "rev": 20,
   "area": "경기 의정부"
  },
  {
   "id": "005-hong",
   "file": "005-hong.json",
-  "rev": 1,
+  "rev": 2,
   "area": "대구 중구"
  }
 ]
