@@ -3,36 +3,42 @@
   "id": "000-theking",
   "file": "000-theking.json",
   "rev": 11,
-  "area": "경남 양산"
+  "area": "경남 양산",
+  "name": "더킹테라피"
  },
  {
   "id": "001-yunji",
   "file": "001-yunji.json",
   "rev": 18,
-  "area": "경기 성남"
+  "area": "경기 성남",
+  "name": "윤지살롱"
  },
  {
   "id": "002-boda",
   "file": "002-boda.json",
   "rev": 20,
-  "area": "경기 화성"
+  "area": "경기 화성",
+  "name": "보다에스테틱"
  },
  {
   "id": "003-skin",
   "file": "003-skin.json",
   "rev": 19,
-  "area": "경기 안산"
+  "area": "경기 안산",
+  "name": "미녀들의스킨엔바디"
  },
  {
   "id": "004-lavender",
   "file": "004-lavender.json",
   "rev": 20,
-  "area": "경기 의정부"
+  "area": "경기 의정부",
+  "name": "라벤더테라피"
  },
  {
   "id": "005-hong",
   "file": "005-hong.json",
   "rev": 2,
-  "area": "대구 중구"
+  "area": "대구 중구",
+  "name": "브라질홍"
  }
 ]
