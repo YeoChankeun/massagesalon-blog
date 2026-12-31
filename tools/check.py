@@ -148,6 +148,9 @@ def check(e, d, app, recent, kw):
             for k in h['kw']:
                 if not all(p in squash(h['t']) for p in ({k} if k in squash(h['t']) else split_kw(k, kw))):
                     warn.append(f'노리는 말 "{k}"가 제목 후보에 없음: "{h["t"]}"')
+        for k in dict.fromkeys(k for h in heads for k in h['kw']):
+            if k not in squash(body):
+                warn.append(f'노리는 말 "{k}"가 본문에 이어서 나오지 않음')
         firsts = [h['t'].split()[1] if len(h['t'].split()) > 1 else '' for h in heads]
         for w in dict.fromkeys(firsts):
             if w not in front:
