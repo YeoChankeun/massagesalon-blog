@@ -2,16 +2,40 @@
 """글을 네이버에 올라간 모습과 비슷하게 보여 주는 미리보기를 만든다.
 
 python3 tools/preview.py 글번호 결과.html
-글자 크기(본문 19, 소제목 24), 소제목의 꺾쇠 테두리, 색은 자동 입력 도구가 넣는 값에 맞춘 것이고, 지도는 자리만 표시한다.
+
+실제로 게시된 글의 PC 캡처(2026-12-31, 006-roro)를 재서 맞춘 값이다. 글 너비 886, 나눔바른고딕,
+제목 32, 본문 19(줄 간격 34.2), 소제목 24, 꺾쇠 460x119, 구분선 220. 강조 색은 자동 입력 도구 0.64가
+네이버 색상표에서 고르는 색이다. 지도와 링크 카드는 자리와 크기만 표시한다.
+휴대폰 화면은 실제 캡처로 재지 않았다.
 """
+import base64
 import colorsys
 import html
 import json
+import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAVER = ['#004e82', '#00756a', '#740060', '#823f00']  # 네이버 색상표에서 실제로 들어가는 어두운 색
+
+SKIN = '#557a74'  # 블로그 스킨의 기본 글자색. 도구가 색을 넣지 않는 글 제목에 나온다
+
+
+def fonts():
+    """글씨체를 npm에서 받아 파일 안에 넣는다. 못 받으면 비슷한 글씨체로 보인다."""
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            name = subprocess.run(['npm', 'pack', '--silent', '@kfonts/nanum-barun-gothic@0.3.0'], cwd=d,
+                                  capture_output=True, text=True, timeout=60, check=True).stdout.split()[-1]
+            with tarfile.open(Path(d) / name) as t:
+                read = {w: t.extractfile(f'package/NanumBarunGothic{n}.woff2').read() for n, w in (('', 400), ('Bold', 700))}
+        except (OSError, KeyError, IndexError, subprocess.SubprocessError, tarfile.TarError) as e:
+            print(f'⚠ 글씨체를 못 받아서 글자 모양과 폭이 실제와 다름: {e}', file=sys.stderr)
+            return ''
+    return ''.join(f'@font-face{{font-family:NB;font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(b).decode()})}}' for w, b in read.items())
 
 
 def hue(c):
@@ -51,12 +75,14 @@ def main(pid, dest):
     heads = [h['t'] for h in d.get('heads', [])[1:]]
     other = '<p class=g>검색량에 따라 바뀔 수 있는 제목: ' + ' / '.join(map(html.escape, heads)) + '</p>' if heads else ''
     Path(dest).write_text(f'''<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
-<style>body{{max-width:600px;margin:24px auto;padding:0 12px;text-align:center;font:19px/1.8 "Noto Sans KR",sans-serif;background:#fff;color:#000;word-break:keep-all}}
-p{{margin:0}}.h{{font-size:24px;position:relative;width:min(460px,92%);box-sizing:border-box;margin:40px auto 44px;padding:36px 8px}}
+<style>{fonts()}
+body{{max-width:886px;margin:24px auto;padding:0 12px;text-align:center;font:19px/34.2px NB,"NanumBarunGothic","Nanum Gothic",sans-serif;background:#fff;color:#000;word-break:keep-all}}
+p{{margin:0}}h1{{font-size:32px;line-height:1.4;font-weight:400;color:{SKIN};text-align:left;margin:0 0 24px;padding:0 0 24px 8px;border-bottom:1px solid #e5e5e5}}
+img{{display:block;width:100%;margin:30px 0 15px}}hr{{border:0;border-top:1px solid #ddd;width:220px;margin:60px auto 59px}}
+.h{{font-size:24px;line-height:43px;position:relative;width:min(460px,92%);height:119px;box-sizing:border-box;margin:79px auto 49px;padding:36px 0}}hr+.h{{margin-top:79px}}
 .h:before,.h:after{{content:"";position:absolute;width:26px;height:26px;border:solid #4a4a4a;border-width:6px 0 0 6px;left:0;top:0}}.h:after{{border-width:0 6px 6px 0;left:auto;top:auto;right:0;bottom:0}}
-h1{{font-size:26px;line-height:1.4;font-weight:400;color:#557a74;text-align:left}}img{{width:100%;margin:10px 0}}
-hr{{border:0;border-top:1px solid #ccc;margin:28px 30%}}.map,.card{{display:block;border:1px solid #ccc;background:#f3f5f7;margin:12px 0;font-size:15px;color:#555;padding:14px}}.map{{padding:36px 10px}}
-.u{{color:#4a7ab5;text-decoration:underline;overflow-wrap:anywhere}}.g{{color:#666;font-size:14px;margin-top:16px}}</style>
+.map,.card{{display:flex;flex-direction:column;justify-content:center;border:1px solid #ddd;background:#f7f8f9;font-size:15px;line-height:1.7;color:#666;box-sizing:border-box}}.map{{height:470px;margin:31px 0 30px}}.card{{height:112px;width:min(452px,100%);margin:31px auto 24px}}
+.u{{color:#608cba;text-decoration:underline;overflow-wrap:anywhere}}.g{{color:#666;font-size:14px;line-height:1.7;margin-top:20px}}@media(max-width:600px){{.map{{height:220px}}}}</style>
 <h1>{title}</h1>
 {body(d)}
 <p class=g>{html.escape(d["tags"])}</p>
