@@ -6,6 +6,8 @@
 import base64, hashlib, json, re, sys
 from pathlib import Path
 
+from preview import near
+
 ROOT = Path(__file__).resolve().parent.parent
 LINK = 'https://link.massagesalon.co.kr'
 AI = '※ AI 이미지 (실제 매장 아님)'
@@ -173,8 +175,12 @@ def check(e, d, app, recent, kw):
         same = [t for t, _ in dict.fromkeys(text_lines(od)) if t in mine]
         if len(same) > 2:
             warn.append(f'{oid}와 같은 줄 {len(same)}개: ' + ' / '.join(same[:5]))
-        if od.get('color') == d.get('color'):
+        if not (od.get('color') and d.get('color')):
+            pass
+        elif od['color'] == d['color']:
             warn.append(f'{oid}와 글자 색이 같음')
+        elif oid == recent[-1][0] and [near(d['color'][k]) for k in 'wp'] == [near(od['color'][k]) for k in 'wp']:
+            warn.append(f'{oid}와 네이버에 들어간 뒤의 글자 색이 같음')
         ot = [t for t, _ in text_lines(od) if t.strip()]
         if ot and ot[0] == next(t for t, _ in T if t.strip()):
             bad.append(f'{oid}와 첫 줄이 같음: "{ot[0]}"')
