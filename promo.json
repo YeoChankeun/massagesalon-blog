@@ -2,7 +2,7 @@
  {
   "id": "app-01-near",
   "file": "app-01-near.json",
-  "rev": 3,
+  "rev": 4,
   "title": "내 주변 마사지 찾기 앱으로 3분이면 되는 방법",
   "desc": "처음 까는 분을 위한 따라 하기",
   "area": "앱"
@@ -10,7 +10,7 @@
  {
   "id": "app-02-station",
   "file": "app-02-station.json",
-  "rev": 3,
+  "rev": 4,
   "title": "지하철역 근처 마사지 찾는 법 역 이름만 알면 끝",
   "desc": "낯선 동네로 출장 간 하루 이야기",
   "area": "앱"
@@ -18,7 +18,7 @@
  {
   "id": "app-03-compare",
   "file": "app-03-compare.json",
-  "rev": 3,
+  "rev": 4,
   "title": "스웨디시 타이마사지 아로마 건식 차이 쉽게 비교",
   "desc": "종류를 한눈에 비교",
   "area": "앱"
@@ -26,7 +26,7 @@
  {
   "id": "app-04-call",
   "file": "app-04-call.json",
-  "rev": 3,
+  "rev": 4,
   "title": "마사지 예약 전화 뭐라고 할까 그대로 읽는 대본",
   "desc": "전화가 어려운 분을 위한 대본",
   "area": "앱"
@@ -34,7 +34,7 @@
  {
   "id": "app-05-beauty",
   "file": "app-05-beauty.json",
-  "rev": 3,
+  "rev": 4,
   "title": "네일 속눈썹 왁싱 에스테틱 앱 하나로 찾는 법",
   "desc": "약속까지 남은 날짜로 준비하는 달력",
   "area": "앱"
@@ -42,7 +42,7 @@
  {
   "id": "app-06-couple",
   "file": "app-06-couple.json",
-  "rev": 3,
+  "rev": 4,
   "title": "커플마사지 처음이라면 가기 전에 정할 5가지",
   "desc": "둘이 다투지 않고 고르는 법",
   "area": "앱"
@@ -50,7 +50,7 @@
  {
   "id": "app-07-parents",
   "file": "app-07-parents.json",
-  "rev": 3,
+  "rev": 4,
   "title": "부모님 마사지 선물 하기 전에 꼭 확인할 것",
   "desc": "자식이 묻고 답하는 짧은 글",
   "area": "앱"
@@ -58,7 +58,7 @@
  {
   "id": "app-08-owner",
   "file": "app-08-owner.json",
-  "rev": 3,
+  "rev": 4,
   "title": "마사지샵 홍보 고민된다면 마사지살롱 제휴 안내",
   "desc": "사장님께 드리는 글",
   "area": "앱"
