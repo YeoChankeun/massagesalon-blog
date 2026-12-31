@@ -86,6 +86,9 @@ def check(e, d, app, recent, kw):
             warn.append(f'소제목 앞에 구분선이 없음: "{b["r"][0][0]}"')
         if b['k'] == 'p' and not empty(b) and not b.get('h') and b.get('a') != 'c':
             bad.append(f'가운데 정렬이 아님: "{b["r"][0][0]}"')
+        m = b.get('map')
+        if m and '병원' in m['n'] and re.search(m['road'], m['n'] + ' 장례식장'):
+            bad.append('지도가 병원 장례식장을 고를 수 있음: road에 (?!.*장례)를 넣기')
         if b.get('map', {}).get('only'):
             bad.append('지도에 only를 쓰지 않음(옛 규칙)')
 
