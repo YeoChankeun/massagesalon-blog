@@ -2,6 +2,8 @@
 """글을 네이버에 올라간 모습과 비슷하게 보여 주는 미리보기를 만든다.
 
 python3 tools/preview.py 글번호 결과.html
+결과.html과 함께 결과-1.jpg, 결과-2.jpg ... 사진도 만든다. 사용자에게는 어디서나 열리는 사진을 보낸다.
+fonttools와 brotli가 있으면 쓰는 글자만 넣어 파일이 작아진다.
 
 실제로 게시된 글의 PC 캡처(2026-12-31, 006-roro)를 재서 맞춘 값이다. 글 너비 886, 나눔바른고딕,
 제목 32, 본문 19(줄 간격 34.2), 소제목 24, 꺾쇠 460x119, 구분선 220. 강조 색은 자동 입력 도구 0.64가
@@ -11,6 +13,7 @@ python3 tools/preview.py 글번호 결과.html
 import base64
 import colorsys
 import html
+import io
 import json
 import subprocess
 import sys
@@ -24,7 +27,24 @@ NAVER = ['#004e82', '#00756a', '#740060', '#823f00']  # 네이버 색상표에�
 SKIN = '#557a74'  # 블로그 스킨의 기본 글자색. 도구가 색을 넣지 않는 글 제목에 나온다
 
 
-def fonts():
+def subset(b, text):
+    try:
+        from fontTools import subset as fs
+        from fontTools.ttLib import TTFont
+        f = TTFont(io.BytesIO(b))
+        o = fs.Options(flavor='woff2')
+        w = fs.Subsetter(o)
+        w.populate(text=text)
+        w.subset(f)
+        f.flavor = 'woff2'
+        out = io.BytesIO()
+        f.save(out)
+        return out.getvalue()
+    except ImportError:
+        return b
+
+
+def fonts(text):
     """글씨체를 npm에서 받아 파일 안에 넣는다. 못 받으면 비슷한 글씨체로 보인다."""
     with tempfile.TemporaryDirectory() as d:
         try:
@@ -35,7 +55,7 @@ def fonts():
         except (OSError, KeyError, IndexError, subprocess.SubprocessError, tarfile.TarError) as e:
             print(f'⚠ 글씨체를 못 받아서 글자 모양과 폭이 실제와 다름: {e}', file=sys.stderr)
             return ''
-    return ''.join(f'@font-face{{font-family:NB;font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(b).decode()})}}' for w, b in read.items())
+    return ''.join(f'@font-face{{font-family:NB;font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(subset(b, text)).decode()})}}' for w, b in read.items())
 
 
 def hue(c):
@@ -74,8 +94,9 @@ def main(pid, dest):
     title = html.escape(d.get('head') or d['title'])
     heads = [h['t'] for h in d.get('heads', [])[1:]]
     other = '<p class=g>검색량에 따라 바뀔 수 있는 제목: ' + ' / '.join(map(html.escape, heads)) + '</p>' if heads else ''
+    text = title + d['tags'] + ''.join(r[0] for b in d['blocks'] if b['k'] == 'p' for r in b['r']) + ' '.join(heads) + '링크카드가들어는자리네이버지도없으면검색량에따라바뀔수있제목: /' + json.dumps([b['map'] for b in d['blocks'] if 'map' in b], ensure_ascii=False)
     Path(dest).write_text(f'''<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
-<style>{fonts()}
+<style>{fonts(text)}
 body{{max-width:886px;margin:24px auto;padding:0 12px;text-align:center;font:19px/34.2px NB,"NanumBarunGothic","Nanum Gothic",sans-serif;background:#fff;color:#000;word-break:keep-all}}
 p{{margin:0}}h1{{font-size:32px;line-height:1.4;font-weight:400;color:{SKIN};text-align:left;margin:0 0 24px;padding:0 0 24px 8px;border-bottom:1px solid #e5e5e5}}
 img{{display:block;width:100%;margin:30px 0 15px}}hr{{border:0;border-top:1px solid #ddd;width:220px;margin:60px auto 59px}}
@@ -90,7 +111,23 @@ img{{display:block;width:100%;margin:30px 0 15px}}hr{{border:0;border-top:1px so
 ''')
 
 
+SHOT = '''const {chromium}=require('playwright');(async()=>{const [f,o]=process.argv.slice(-2);const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:910,height:1000}});await p.goto('file://'+f);await p.evaluate(()=>document.fonts.ready);
+const [H,Y]=await p.evaluate(()=>[document.documentElement.scrollHeight,[...document.querySelectorAll('hr')].map(e=>e.getBoundingClientRect().top)]);
+const cut=[0];for(const y of Y)if(y-cut.at(-1)>1900)cut.push(Math.round(y)+20);if(H-cut.at(-1)<700&&cut.length>1)cut.pop();cut.push(H);
+await p.setViewportSize({width:910,height:H});for(let i=1;i<cut.length;i++)await p.screenshot({path:o+'-'+i+'.jpg',type:'jpeg',quality:88,clip:{x:0,y:cut[i-1],width:910,height:cut[i]-cut[i-1]}});
+console.log('사진 '+(cut.length-1)+'장');await b.close()})()'''
+
+
+def shots(dest):
+    dest = Path(dest).resolve()
+    for old in dest.parent.glob(dest.stem + '-[0-9].jpg'):
+        old.unlink()
+    subprocess.run(['node', '-e', SHOT, '--', str(dest), str(dest.with_suffix(''))], check=True, timeout=90)
+
+
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     main(*sys.argv[1:])
+    shots(sys.argv[2])
